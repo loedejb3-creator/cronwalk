@@ -43,11 +43,11 @@ cronwalk "30 4 1,15 * *" --explain         # field-by-field breakdown
 
 - Standard 5-field syntax: `minute hour dom month dow`
 - Lists, ranges, steps (`*/5`, `1-9/2`, `1,15,30`), freely combinable
-- Month names (`JAN -@DEC ) and weekday names (`SUN`-`SAT`)
+- Month names (`JAN`-`DEC`) and weekday names (`SUN`-`SAT`)
 - `7` accepted as Sunday in the dow field (normalized to `0`)
 - `?` in the day fields (Quartz-style alias for `*`)
 - Aliases: `@yearly` `@annually` `@monthly` `@weekly` `@daily` `@midnight`
-  `@hourly` (``reboot` parses as an explicit "cannot predict" error)
+  `@hourly` (`@reboot` parses as an explicit "cannot predict" error)
 - **Vixie day semantics**: if both day-of-month and day-of-week are
   restricted, a day matches when *either* field matches — the behaviour of
   real crons, which many naive calculators get wrong

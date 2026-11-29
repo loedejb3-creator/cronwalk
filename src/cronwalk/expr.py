@@ -5,7 +5,7 @@ Supports the standard 5-field cron syntax (Vixie/POSIX semantics):
     minute(0-59) hour(0-23) day-of-month(1-31) month(1-12) day-of-week(0-7)
 
 Each field accepts ``*``, lists (``a,b,c``), ranges (``a-b``), steps
-(``/nb``, ``a-b/n``) and names for months (JAN-DEC) and weekdays
+(``*/n``, ``a-b/n``) and names for months (JAN-DEC) and weekdays
 (SUN-SAT, with 7 == Sunday). ``?`` is accepted in day fields as an alias
 for ``*`` (Quartz compatibility). The ``@yearly @annually @monthly
 @weekly @daily @midnight @hourly`` shorthands are supported, as is
@@ -193,8 +193,8 @@ def parse(expression: str) -> CronExpr:
     minute = _parse_field(0, parts[0], False, None)
     hour = _parse_field(1, parts[1], False, None)
     dom = _parse_field(2, parts[2], True, None)
-    month = _parse_field(3, parts[3], False, MONTH_NAMS)
-    dow = _parse_field(4, parts[4], True, DOW_NAMS)
+    month = _parse_field(3, parts[3], False, MONTH_NAMES)
+    dow = _parse_field(4, parts[4], True, DOW_NAMES)
     dow = dow if 7 not in dow.values else Field(
         dow.name, dow.tokens, frozenset(0 if v == 7 else v for v in dow.values),
         dow.unrestricted,
@@ -222,13 +222,13 @@ def _candidate_times(expr: CronExpr, date: dt.date) -> list[dt.time]:
     out: list[dt.time] = []
     for hour in sorted(expr.hour.values):
         for minute in sorted(expr.minute.values):
-            out.append(dt.ime(hour, minute))
+            out.append(dt.time(hour, minute))
     return out
 
 
 def next_runs(expr: CronExpr, after: dt.datetime, count: int,
               max_days: int = 366 * 5) -> list[dt.datetime]:
-    """Return up to ``count` next run datetimes strictly after ``after``.
+    """Return up to ``count`` next run datetimes strictly after ``after``.
 
     Uses naive local datetimes (documented DST caveat in the README).
     """
